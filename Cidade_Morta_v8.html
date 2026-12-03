@@ -496,7 +496,7 @@ function spawnItem(t,x,z,n,m,iid,man){const g=new THREE.Group();
  const gl=glow({ammo:0xffd060,herb:0x60ff70,stone:0xcccccc,medkit:0xff6060,cloth:0xe8e2d0,alcohol:0x80c8ff,knife:0xaab4bc,injector:0xa64bff,alphac:0x2a7fff,purgo:0xd63030}[t],1.8);gl.position.y=.3;g.add(gl);
  if(man){const rg=glow(0xffffff,2.4);rg.position.y=.35;g.add(rg)}g.position.set(x,0,z);scene.add(g);const it={g,t,n,m,age:0,id:iid||0,man:!!man};if(NET.host&&!iid){it.id=++NET.iid;bcast({t:'drop',i:it.id,ty:t,x,z,n,m,mn:man?1:0})}items.push(it)}
 const presentChars=()=>NET.on&&NET.started?[...new Set(Object.values(NET.roster))]:[charId];
-const HB=()=>{const q=Math.random();return q<.7?'G':q<.9?'R':'Y'},MKD=()=>NET.on?['medkit',1]:null;
+const HB=()=>{const q=Math.random();return q<.7?'G':q<.9?'R':'Y'},MKD=()=>null;
 const DT={marcus:r=>r<.20?['ammo',3+((Math.random()*5)|0)]:r<.30?['cloth',1]:r<.39?['alcohol',1]:r<.45?['bandage',1]:r<.57?['herb',1,HB()]:r<.60?MKD():null,
  alistar:r=>r<.24?['ammo',5+((Math.random()*7)|0)]:r<.29?['knife',1]:r<.43?['herb',1,'G']:r<.52?['herb',1,'R']:r<.68?['herb',1,'Y']:r<.72?MKD():null,
  hunk:r=>r<.28?['smgammo',8+((Math.random()*10)|0)]:r<.40?['alphac',1]:r<.52?['purgo',1]:r<.64?['handle',1]:r<.72?['herb',1,HB()]:r<.75?MKD():null};
@@ -1220,12 +1220,12 @@ window.pathTo=function(z,px,pz){const p=z.position,bt=bAt(px,pz),bz=bAt(p.x,p.z)
 const KD={
  gaveteiro:{w:.95,d:.62,h:1.05,c:0x59412c,l:'Revistando gaveta...',W:{cloth:22,ammo:15,alcohol:8,herb:6,bandage:6,_:20}},
  mesa:{w:1.5,d:.8,h:.78,c:0x6a5030,l:'Vasculhando papéis...',W:{ammo:10,cloth:5,alcohol:6,herb:3,bandage:3,_:42}},
- arquivo:{w:.5,d:.6,h:1.35,c:0x6b7075,l:'Abrindo arquivo...',W:{ammo:8,medkit:2,cloth:3,bandage:2,_:50}},
+ arquivo:{w:.5,d:.6,h:1.35,c:0x6b7075,l:'Abrindo arquivo...',W:{ammo:8,cloth:3,bandage:2,_:50}},
  estante:{w:1.4,d:.4,h:1.9,c:0x4a3a2a,l:'Saqueando estante...',W:{ammo:24,smgammo:13,alcohol:9,knife:3,cloth:10,bandage:3,_:14}},
- geladeira:{w:.8,d:.75,h:1.8,c:0xcfd3d4,l:'Abrindo geladeira...',W:{herb:14,alcohol:22,bandage:5,medkit:1,_:24}},
+ geladeira:{w:.8,d:.75,h:1.8,c:0xcfd3d4,l:'Abrindo geladeira...',W:{herb:14,alcohol:22,bandage:5,_:24}},
  guarda:{w:1.1,d:.55,h:2,c:0x3f2f22,l:'Vasculhando guarda-roupa...',W:{cloth:32,knife:3,ammo:9,herb:6,bandage:4,_:20}},
- remedios:{w:.7,d:.3,h:1,c:0xe4e6e2,l:'Armário de remédios...',W:{medkit:10,bandage:14,alcohol:20,cloth:12,herb:12,alphac:3,purgo:3,injector:3,_:10}},
- caixote:{w:1,d:1,h:.9,c:0x6a5436,l:'Abrindo caixote...',W:{ammo:28,smgammo:17,medkit:5,knife:4,injector:2,cloth:4,_:8}},
+ remedios:{w:.7,d:.3,h:1,c:0xe4e6e2,l:'Armário de remédios...',W:{bandage:14,alcohol:20,cloth:12,herb:12,alphac:3,purgo:3,injector:3,_:10}},
+ caixote:{w:1,d:1,h:.9,c:0x6a5436,l:'Abrindo caixote...',W:{ammo:28,smgammo:17,knife:4,injector:2,cloth:4,_:8}},
  cama:{w:2,d:1,h:.55,c:0x5a4a3a,D:1},sofa:{w:1.9,d:.9,h:.8,c:0x4a5a4a,D:1}};
 const TH=[['gaveteiro','gaveteiro','guarda','geladeira','mesa','cama','sofa','caixote'],['mesa','mesa','arquivo','arquivo','estante','gaveteiro','sofa'],['estante','estante','caixote','caixote','gaveteiro','mesa'],['remedios','remedios','arquivo','guarda','gaveteiro','cama'],['caixote','estante','caixote','estante','arquivo']];
 const CONT=[],NOTES=['Bilhete: "Dia 12. Não abra a porta para ninguém."','Papéis molhados, ilegíveis.','Conta de luz vencida há meses.','Mapa riscado: "Ponte bloqueada. Hospital lotado."','Diário: "Eles reagem a barulho. Fiquem quietos."'];
@@ -1248,7 +1248,7 @@ BLD.forEach(b=>{if(!b.shop)furnish(b)});
 
 /* ---- Loot balanceado (pesos por móvel + ajuste dinâmico à necessidade do jogador) ---- */
 window.drawerLoot=()=>'x';
-function rollLoot(d){const W={...KD[d.kind].W},heal=bag.some(o=>['herb','medkit','bandage','injector'].includes(o.type)),am=ammoTotal();
+function rollLoot(d){if(NET.on&&(d.kind==='gaveteiro'||d.kind==='arquivo'||d.kind==='remedios'||d.kind==='caixote')&&Math.random()<.15)return'medkit';const W={...KD[d.kind].W},heal=bag.some(o=>['herb','medkit','bandage','injector'].includes(o.type)),am=ammoTotal();
  if(!heal&&hp<maxHp*.7){W.herb=(W.herb||0)+10;W.bandage=(W.bandage||0)+6;W.cloth=(W.cloth||0)+6}
  if(charId==='hunk'){const pc=bag.filter(o=>o.type==='handle').reduce((x,o)=>x+o.n,0);W.handle=(W.handle||0)+(d.kind==='remedios'||d.kind==='geladeira'?1:4);if(pc<4)W.handle=W.handle*2+(pc<2?14:8);else if(pc>8)W.handle*=.3}
  if(am<12){W.ammo=(W.ammo||0)*2+6}else if(am>60){W.ammo=(W.ammo||0)*.3;W.smgammo=(W.smgammo||0)*.3}
@@ -1286,8 +1286,8 @@ window.ZV=ZV;function applyVariant(z,big){if(big)return;const u=z.userData,pool=
 const _sz=spawnZ;window.spawnZ=function(big){const n=zombies.length;_sz(big);if(zombies.length>n)applyVariant(zombies[zombies.length-1],big)};
 
 /* ---- Vista 1ª/3ª pessoa ---- */
-const bfp=document.createElement('button');bfp.className='b sm';bfp.id='bfp';bfp.innerHTML='<span>👁️</span>VISTA';bfp.style.cssText='right:10px;top:calc(var(--st) + 150px);width:54px;height:54px';document.body.appendChild(bfp);
-const togFP=()=>{FPV=FPV?0:1;say(FPV?'Primeira pessoa':'Terceira pessoa',700)};
+const bfp=document.createElement('button');bfp.className='b sm';bfp.id='bfp';bfp.innerHTML='<span>👁️</span>VISTA';bfp.style.cssText='right:10px;top:calc(var(--st) + 150px);width:54px;height:54px';
+const togFP=()=>{FPV=FPV?0:1;say(FPV?'Primeira pessoa':'Terceira pessoa',700)};window.togFP=togFP;
 bfp.addEventListener('pointerdown',e=>{e.preventDefault();togFP()});addEventListener('keydown',e=>{if(e.code==='KeyP'&&playing)togFP()});
 
 /* ---- Som de armas mais realista (camadas) + amostras opcionais em assets/sfx/ ---- */
@@ -1451,7 +1451,7 @@ const shMsg=t=>$('shm').textContent=t;
 function prods(t){
  if(t==='armas')return['shotgun','rifle','ak47','killer7'].map(k=>({n:IT[k].n,d:IT[k].d,p:NG[k].price,done:bag.some(o=>o.type===k),buy(){const it=mkItem(k);if(!putItem(it))return'Sem espaço na mochila';MAGS[k]=NG[k].mag}}));
  if(t==='muni')return[['ammo',12,1500],['smgammo',30,2500],['shell',6,3000],['rifleammo',5,4000],['akammo',30,5000],['magammo',7,8000]].map(([k,n,p])=>({n:IT[k].n+' ×'+n,d:'Pacote de munição.',p,buy(){const r=bagAdd(k,n);if(r>=n)return'Sem espaço na mochila';if(r>0)return{refund:Math.floor(p*r/n)}}}));
- if(t==='cura')return[['herb','G',3000,'Erva Verde (G)','Cura 35 de vida.'],['herb','R',6000,'Erva Vermelha (R)','Mistura com a verde para curar mais.'],['herb','Y',12000,'Erva Amarela (Y)','Aumenta a vida máxima.'],['medkit','',9000,'Kit Médico','Revive um amigo caído (só em equipe).'],['bandage','',3500,'Atadura','Cura 50% aos poucos.'],['cloth','',1000,'Pano','Pano + Álcool = Atadura.'],['alcohol','',1200,'Álcool','Pano + Álcool = Atadura.']].map(([k,m,p,n,d])=>({n,d,p,buy(){if(bagAdd(k,1,m||undefined)>=1)return'Sem espaço na mochila'}}));
+ if(t==='cura')return[['herb','G',3000,'Erva Verde (G)','Cura 35 de vida.'],['herb','R',6000,'Erva Vermelha (R)','Mistura com a verde para curar mais.'],['herb','Y',12000,'Erva Amarela (Y)','Aumenta a vida máxima.'],...(NET.on?[['medkit','',9000,'Kit Médico','Revive um amigo caído (só em equipe).']]:[]),['bandage','',3500,'Atadura','Cura 50% aos poucos.'],['cloth','',1000,'Pano','Pano + Álcool = Atadura.'],['alcohol','',1200,'Álcool','Pano + Álcool = Atadura.']].map(([k,m,p,n,d])=>({n,d,p,buy(){if(bagAdd(k,1,m||undefined)>=1)return'Sem espaço na mochila'}}));
  return MALN.map((n,L)=>({n,d:'+2 linhas no inventário (rolável). '+(L?'Exige a anterior.':''),p:MALP[L],done:BL>L,lock:BL<L,buy(){BL++;GH=ROWS[BL];if($('inv').style.display==='flex')renderBag()}}))}
 window.SHOP={prods,shMsg,el:shop,MALP,MALN};
 const _cm3=cliMsg;window.cliMsg=function(m){if(m.t==='cash'){cashAdd(m.n);pop(m.n,m.l);return}_cm3(m)};
@@ -1543,7 +1543,7 @@ function speak(k,then){const L=LINES[k];if(!L)return;const id=++vId;
  const fin=()=>{sub.style.display='none';speaking=0;if(then)speak(then)};
  subT=setTimeout(fin,Math.max(3200,L.pt.length*85));
  const u=VOICE+L.mp3;if(miss[u])return;
- try{const au=vEl();au.muted=false;au.volume=.95;
+ try{const au=vEl();au.muted=false;au.volume=window.VOLD?VOLD():.45;
   au.onerror=()=>{if(id===vId)miss[u]=1};
   au.onplaying=()=>{if(id===vId){clearTimeout(subT);subT=setTimeout(fin,60000)}};
   au.onended=()=>{if(id===vId){clearTimeout(subT);subT=setTimeout(fin,400)}};
@@ -1634,10 +1634,10 @@ let ra=null,rmiss=0;
 const MUSIC={src:'assets/soundtrack.mp3',vol:.4};let mu=null,mumiss=0;   // trilha sonora (para quando a loja abre)
 function musicTick(){if(!playing){if(mu&&!mu.paused)mu.pause();return}
  if(!mu&&!mumiss){mu=new Audio(MUSIC.src);mu.loop=true;mu.volume=0;mu.onerror=()=>{mumiss=1;mu=null}}
- if(!mu)return;const tg=isOpen?0:MUSIC.vol;mu.volume=Math.max(0,Math.min(1,mu.volume+(tg-mu.volume)*.06));
+ if(!mu)return;const tg=isOpen?0:(window.VOLM?VOLM():.35);mu.volume=Math.max(0,Math.min(1,mu.volume+(tg-mu.volume)*.06));
  if(tg>0&&mu.paused)mu.play().catch(()=>{});else if(tg===0&&mu.volume<.01&&!mu.paused)mu.pause()}
 function radioTick(){musicTick();if(!playing){if(ra)ra.pause();return}if(!ra&&!rmiss){ra=new Audio(RADIO.src);ra.loop=true;ra.onerror=()=>{rmiss=1;ra=null}}if(!ra)return;
- const d=Math.hypot(P.position.x-RX,P.position.z-RZ),v=isOpen?Math.max(0,1-d/RADIO.max):0;ra.volume=Math.min(1,RADIO.vol*v*v);if(ra.paused&&v>0)ra.play().catch(()=>{});else if(v===0&&!ra.paused)ra.pause()}
+ const d=Math.hypot(P.position.x-RX,P.position.z-RZ),v=isOpen?Math.max(0,1-d/RADIO.max):0;ra.volume=Math.min(1,(window.VOLM?VOLM():.35)*v*v);if(ra.paused&&v>0)ra.play().catch(()=>{});else if(v===0&&!ra.paused)ra.pause()}
 /* ---- estado da loja ---- */
 let c10=0,phase=0,openT=0,isOpen=0,sgY=0,menu=0,tab='armas',w60=0,wc=0,greeted=0;const _sw5=window.startWave;
 const inShop=()=>P.position.x>18.3&&P.position.x<33.7&&Math.abs(P.position.z)<6.7;
@@ -1764,7 +1764,7 @@ $('id').onclick=()=>{if(!sel)return;const it=sel;if(IT[it.type].eq){say('Arma fi
 const _iu=$('iu').onclick;$('iu').onclick=function(e){if(sel&&sel.type==='medkit'){say(NET.on?'Perto de um amigo caído, segure REVIVER':'O Kit Médico só funciona em equipe',1600);return}return _iu.call(this,e)};
 
 /* ---- botão REVIVER (aparece só com kit + amigo caído por perto) ---- */
-const HOLD=6,NEAR=2.6,btn=document.createElement('button');
+const HOLD=6,NEAR=1.5,btn=document.createElement('button');
 btn.style.cssText='position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:31%;padding:12px 22px;border-radius:40px;border:2px solid #7dff9a;background:#0a2a14e8;color:#d8ffe0;font:800 15px system-ui;touch-action:none;display:none;min-width:190px;user-select:none;-webkit-user-select:none';document.body.appendChild(btn);
 let hold=0,t0=0,tid=null;
 const kit=()=>bag.find(o=>o.type==='medkit');
@@ -1824,6 +1824,26 @@ setInterval(()=>{if(!HD()||!playing||dead||paused||queue>0||zombies.length!==1)r
  for(let i=0;i<16;i++){const a=base+R(-.9,.9),r=R(17,24),x=P.position.x+Math.sin(a)*r,zz=P.position.z+Math.cos(a)*r;
   if(Math.abs(x)>146||Math.abs(zz)>146||!free(x,zz,1.4))continue;
   z.position.set(x,0,zz);u.lx=x;u.lz=zz;u.st='chase';u.tpT=performance.now()+6000;break}},1500);
+})();
+</script>
+<script>
+/* ===== v9: volumes (música / diálogos), Vista nas configurações, kit só em equipe ===== */
+(()=>{
+const DEFV={m:35,d:45};let V={...DEFV};
+try{const j=JSON.parse(localStorage.getItem('cm_vol')||'null');if(j&&typeof j.m==='number'&&typeof j.d==='number')V={m:cl(j.m,0,100),d:cl(j.d,0,100)}}catch(e){}
+window.VOLM=()=>V.m/100;window.VOLD=()=>V.d/100;
+const save=()=>{try{localStorage.setItem('cm_vol',JSON.stringify(V))}catch(e){}};
+const cp=$('cp'),filler=cp.querySelector('span'),row0=cp.querySelector('.row');
+function mk(id,txt,key){const l=document.createElement('label');l.innerHTML=txt+' <b id="'+id+'v"></b><input type="range" id="'+id+'" min="0" max="100">';cp.insertBefore(l,filler);
+ const r=$(id),b=$(id+'v');r.value=V[key];b.textContent=V[key]+'%';r.oninput=e=>{V[key]=+e.target.value;b.textContent=V[key]+'%';save()}}
+mk('cvm','Volume da música','m');mk('cvd','Volume dos diálogos','d');
+const rw=document.createElement('div');rw.className='row';rw.innerHTML='<button id="c12"></button>';cp.insertBefore(rw,row0.nextSibling);
+$('c12').onclick=()=>{togFP();lab()};
+const lab=()=>{$('c12').textContent='Vista: '+(FPV?'1ª pessoa':'3ª pessoa')+' (toque para trocar)'};lab();
+setInterval(()=>{if($('cfg').style.display==='flex')lab()},400);
+const rs=$('c10').onclick;$('c10').onclick=function(){V={...DEFV};save();$('cvm').value=V.m;$('cvd').value=V.d;$('cvmv').textContent=V.m+'%';$('cvdv').textContent=V.d+'%';return rs&&rs.apply(this,arguments)};
+/* kit médico não existe no solo */
+setInterval(()=>{if(playing&&!NET.on&&bag.some(o=>o.type==='medkit')){bag=bag.filter(o=>o.type!=='medkit');if(sel&&sel.type==='medkit')sel=null}},1000);
 })();
 </script>
 </body></html>
