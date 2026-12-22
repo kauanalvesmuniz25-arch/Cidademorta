@@ -2231,16 +2231,16 @@ const V=window.__v10,F=V.fn,PW={c:0,on:0,t:0,dur:0,kind:'',hm:1,sharp0:100},DUR=
 const AL={dash:null,cd:0,gt:0},HK={ph:'focus',t:0},GH=[];
 const add=n=>{if(PW.on||dead||deathAnim>0)return;PW.c=Math.min(100,PW.c+n)};
 /* ---------- UI ---------- */
-const st=document.createElement('style');st.textContent='#borb{background:#050505;overflow:hidden;border:2px solid #fff6}#borb.rd{animation:pwp 1s infinite;border-color:#fff}#bpw{font-size:calc(9px*var(--bs,1));background:#222d}#bpw.rd{background:#7a1fd0;border-color:#fff;animation:pwp 1s infinite}@keyframes pwp{50%{box-shadow:0 0 18px 5px #c040ff}}#pwfx{position:fixed;inset:0;z-index:4;pointer-events:none;display:none}#hkret{position:fixed;z-index:5;width:46px;height:46px;margin:-23px 0 0 -23px;border:3px solid #ff3040;border-radius:50%;box-shadow:0 0 10px #f00;pointer-events:none;display:none}';document.head.appendChild(st);
-function mkB(id,html){const b=document.createElement('button');b.id=id;b.className='b';b.innerHTML=html;$('hud').appendChild(b);
- let dr=0;b.addEventListener('pointerdown',e=>{if(editMode){e.preventDefault();b.setPointerCapture(e.pointerId);dr=1;return}if(id==='bpw'||id==='borb'){e.preventDefault();if(playing&&!paused)activate()}});
+const st=document.createElement('style');st.textContent='#borb{background:#050505;overflow:hidden;border:2px solid #fff6}#borb.rd{animation:pwp 1s infinite;border-color:#fff}@keyframes pwp{50%{box-shadow:0 0 18px 5px #c040ff}}#pwfx{position:fixed;inset:0;z-index:4;pointer-events:none;display:none}#hkret{position:fixed;z-index:5;width:46px;height:46px;margin:-23px 0 0 -23px;border:3px solid #ff3040;border-radius:50%;box-shadow:0 0 10px #f00;pointer-events:none;display:none}';document.head.appendChild(st);
+function mkB(id,html){const b=document.createElement('button');b.id=id;b.className='b';b.innerHTML=html;document.body.appendChild(b);
+ let dr=0;b.addEventListener('pointerdown',e=>{if(editMode){e.preventDefault();b.setPointerCapture(e.pointerId);dr=1;return}if(id==='borb'){e.preventDefault();initAudio();if(playing&&!paused)activate()}});
  b.addEventListener('pointermove',e=>{if(!dr||!editMode)return;CFG.pos[id]=[cl(e.clientX/innerWidth,.02,.98),cl(e.clientY/innerHeight,.04,.96)];applyCfg()});
  b.addEventListener('pointerup',()=>{if(dr){dr=0;saveCfg()}});b.addEventListener('pointercancel',()=>{dr=0});return b}
-BASE.borb=58;BASE.bpw=40;DEF.borb=[.458,.895];DEF.bpw=[.527,.905];
-const orb=mkB('borb',''),pwb=mkB('bpw','PODER');applyCfg();
+BASE.borb=36;DEF.borb=[.474,.9];
+const orb=mkB('borb','');applyCfg();
 const fx=document.createElement('div');fx.id='pwfx';document.body.appendChild(fx);const ret=document.createElement('div');ret.id='hkret';document.body.appendChild(ret);
 let lastP=-1,lastK='';
-function ui(){const p=PW.on?100*(1-PW.t/PW.dur):PW.c,pr=Math.round(p),k=PW.on?PW.kind:charId;if(pr!==lastP||k!==lastK){lastP=pr;lastK=k;const c=COL[k]||'#c040ff';orb.style.background='radial-gradient(circle at 32% 28%,#ffffff40 0,transparent 28%),linear-gradient(to top,'+c+' '+pr+'%,#050505 '+pr+'%)';pwb.textContent=LBL[k]||'PODER';orb.classList.toggle('rd',!PW.on&&PW.c>=100);pwb.classList.toggle('rd',!PW.on&&PW.c>=100)}}
+function ui(){const p=PW.on?100*(1-PW.t/PW.dur):PW.c,pr=Math.round(p),k=PW.on?PW.kind:charId;if(pr!==lastP||k!==lastK){lastP=pr;lastK=k;const c=COL[k]||'#c040ff';orb.style.background='radial-gradient(circle at 32% 28%,#ffffff40 0,transparent 28%),linear-gradient(to top,'+c+' '+pr+'%,#050505 '+pr+'%)';orb.classList.toggle('rd',!PW.on&&PW.c>=100)}}
 /* ---------- fantasmas (aura do movimento) ---------- */
 function ghost(col,op){try{const g=new THREE.Group();g.position.copy(P.position);g.rotation.y=P.rotation.y;const c=rig.g.clone(true),rm=[],mt=new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op||.55,depthWrite:false});c.visible=true;c.traverse(o=>{if(o.isLight||o.isSprite)rm.push(o);else if(o.isMesh){o.material=mt;o.visible=true}});rm.forEach(o=>o.parent&&o.parent.remove(o));g.add(c);scene.add(g);GH.push({g,mt,t:.5,op:op||.55});while(GH.length>9){const x=GH.shift();scene.remove(x.g);x.mt.dispose()}}catch(e){}}
 function stepGH(dt){for(let i=GH.length-1;i>=0;i--){const q=GH[i];q.t-=dt;q.mt.opacity=Math.max(0,q.op*q.t/.5);if(q.t<=0){scene.remove(q.g);q.mt.dispose();GH.splice(i,1)}}}
